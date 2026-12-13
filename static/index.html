@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeadScope — ШІ-аудит бізнесів з карт</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">LS</div>
+      <div>
+        <div class="brand-name">LeadScope</div>
+        <div class="brand-sub">Збір лідів з карт · аудит сайтів · персональні пропозиції</div>
+      </div>
+    </div>
+    <div class="status-pills" id="statusPills"></div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Новий пошук</h2>
+        <form id="runForm" autocomplete="off">
+          <label>Ніша
+            <select id="niche" required></select>
+          </label>
+          <label id="customWrap" class="hidden">Власний запит
+            <input id="customQuery" maxlength="120" placeholder="shop=bakery">
+            <span class="hint" id="customHint">Для OpenStreetMap: ключ=значення тегу OSM</span>
+          </label>
+          <label>Місто
+            <input id="city" required minlength="2" maxlength="80" value="Київ" list="cities">
+            <datalist id="cities">
+              <option>Київ</option><option>Львів</option><option>Одеса</option><option>Дніпро</option>
+              <option>Харків</option><option>Вінниця</option><option>Івано-Франківськ</option><option>Ужгород</option>
+            </datalist>
+          </label>
+          <div class="row">
+            <label>Кількість
+              <input id="limit" type="number" min="1" max="150" value="20" required>
+            </label>
+            <label>Джерело
+              <select id="source"></select>
+            </label>
+          </div>
+          <button type="submit" class="btn primary" id="startBtn">Запустити</button>
+          <p class="form-error" id="formError" role="alert"></p>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Історія</h2>
+          <button class="btn ghost small" id="refreshHistory" title="Оновити">↻</button>
+        </div>
+        <ul class="history" id="history"><li class="muted">Поки порожньо</li></ul>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section id="emptyState" class="empty">
+        <h1>Знайдіть бізнеси, яким потрібні ваші послуги</h1>
+        <ol class="steps">
+          <li><b>Пошук.</b> Бізнеси обраної ніші з OpenStreetMap або Google Places.</li>
+          <li><b>Аудит.</b> Завантажуємо сайт і шукаємо CRM, чати, форми, онлайн-запис, аналітику, SEO.</li>
+          <li><b>Оцінка ШІ.</b> Cerebras оцінює сайт і пише персональні SMS та листи українською.</li>
+          <li><b>Експорт.</b> Усе зберігається в XLSX. Бізнеси без сайту — окремим списком з окремою пропозицією.</li>
+        </ol>
+      </section>
+
+      <section id="runView" class="hidden">
+        <div class="run-head">
+          <div>
+            <h1 id="runTitle"></h1>
+            <div class="muted" id="runMeta"></div>
+          </div>
+          <a class="btn" id="exportBtn" href="#" download>Завантажити XLSX</a>
+        </div>
+
+        <div class="progress-card card" id="progressCard">
+          <div class="progress-top">
+            <span id="stage"></span>
+            <span class="muted" id="progressText"></span>
+          </div>
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+          <details class="log">
+            <summary>Журнал</summary>
+            <pre id="log"></pre>
+          </details>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="toolbar">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="with_site" role="tab">З сайтом <span class="count" id="countWith">0</span></button>
+            <button class="tab" data-tab="no_site" role="tab">Без сайту <span class="count" id="countNo">0</span></button>
+          </div>
+          <div class="filters">
+            <input id="search" placeholder="Пошук за назвою" type="search">
+            <select id="priorityFilter">
+              <option value="">Усі пріоритети</option>
+              <option value="hot">Гарячі</option>
+              <option value="warm">Теплі</option>
+              <option value="cold">Холодні</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap card">
+          <table class="leads">
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="table-empty muted hidden" id="tableEmpty">Немає записів</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-inner">
+      <button class="btn ghost close" id="drawerClose" aria-label="Закрити">✕</button>
+      <div id="drawerBody"></div>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <dialog id="smsDialog">
+    <form method="dialog">
+      <h3>Запит до Telnyx (демо)</h3>
+      <p class="muted" id="smsDetail"></p>
+      <pre id="smsPayload"></pre>
+      <div class="dialog-actions"><button class="btn primary">Зрозуміло</button></div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
